@@ -1,0 +1,89 @@
+cat > /home/claude/project/templates/private_chat.html << 'EOF'
+{% extends "base.html" %}
+
+{% block title %}{{ other.username }} — Личные сообщения{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between;">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+        <div class="avatar">{{ other.username[0].upper() }}</div>
+        <div>
+            <h1 style="font-size:1.3rem;">{{ other.username }}</h1>
+            <p>Личная переписка</p>
+        </div>
+    </div>
+    <a href="{{ url_for('messages') }}" class="btn btn-outline">← Назад</a>
+</div>
+
+<div class="card" style="padding:0;">
+    <!-- СООБЩЕНИЯ -->
+    <div id="messages" class="chat-messages">
+        {% if msgs %}
+            {% for msg in msgs %}
+            <div class="chat-msg {% if msg.sender_id == current_user.id %}chat-msg-me{% endif %}">
+                <div class="chat-bubble">
+                    <div class="chat-text">{{ msg.body }}</div>
+                    <div class="chat-time">{{ msg.created_at.strftime('%H:%M') }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state" id="empty-hint">
+                <div class="empty-state-icon">💌</div>
+                <p>Напиши первое сообщение {{ other.username }}!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- ПОЛЕ ВВОДА -->
+    <div class="chat-input-area">
+        <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off">
+        <button id="send-btn" class="btn btn-primary">Отправить</button>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const socket     = io();
+    const otherId    = {{ other.id }};
+    const meId       = {{ current_user.id }};
+    const ids        = [meId, otherId].sort((a,b) => a - b);
+    const privateRoom = `private_${ids[0]}_${ids[1]}`;
+
+    socket.emit('join_private', { other_id: otherId });
+
+    const msgBox = document.getElementById('messages');
+    msgBox.scrollTop = msgBox.scrollHeight;
+
+    function sendMessage() {
+        const input = document.getElementById('msg-input');
+        const body  = input.value.trim();
+        if (!body) return;
+        socket.emit('send_private', { receiver_id: otherId, body: body });
+        input.value = '';
+    }
+
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+    document.getElementById('msg-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    socket.on('new_private_message', function(data) {
+        const empty = document.getElementById('empty-hint');
+        if (empty) empty.remove();
+
+        const isMe = data.sender_id === meId;
+        const div  = document.createElement('div');
+        div.className = 'chat-msg' + (isMe ? ' chat-msg-me' : '');
+        div.innerHTML = `
+            <div class="chat-bubble">
+                <div class="chat-text">${data.body}</div>
+                <div class="chat-time">${data.time}</div>
+            </div>`;
+        msgBox.appendChild(div);
+        msgBox.scrollTop = msgBox.scrollHeight;
+    });
+</script>
+{% endblock %}
+EOF
+echo "done"

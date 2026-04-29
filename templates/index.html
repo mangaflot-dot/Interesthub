@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Анкеты — EdTech{% endblock %}
+
+{% block content %}
+
+<!-- ШАПКА СТРАНИЦЫ -->
+<div class="page-header">
+    <h1>Привет, {{ current_user.email }} 👋</h1>
+    <p>Заполни анкету ниже — она сохранится в твоём аккаунте.</p>
+</div>
+
+<!-- ФОРМА АНКЕТЫ -->
+<div class="card">
+    <div class="card-title">Новая анкета</div>
+
+    <form method="POST" action="{{ url_for('index') }}">
+
+        <div class="form-group">
+            <label for="name">Имя</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Введите ваше имя"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Тема</label>
+            <input
+                type="text"
+                id="subject"
+                name="subject"
+                placeholder="О чём хотите написать?"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="message">Сообщение</label>
+            <textarea
+                id="message"
+                name="message"
+                placeholder="Напишите ваше сообщение..."
+                required
+            ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Отправить анкету
+        </button>
+
+    </form>
+</div>
+
+<!-- ИСТОРИЯ АНКЕТ -->
+<div class="card">
+    <div class="card-title">
+        Мои анкеты
+        {% if submissions %}
+            <span class="badge badge-count">{{ submissions | length }}</span>
+        {% endif %}
+    </div>
+
+    {% if submissions %}
+        <div class="submissions-list">
+            {% for s in submissions %}
+            <div class="submission-item">
+                <div class="submission-header">
+                    <span class="submission-author">{{ s.name }}</span>
+                    <span class="submission-date">
+                        {{ s.created_at.strftime('%d.%m.%Y в %H:%M') }}
+                    </span>
+                </div>
+                <div class="submission-subject">{{ s.subject }}</div>
+                <div class="submission-message">{{ s.message }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p>Анкет пока нет — заполни первую!</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

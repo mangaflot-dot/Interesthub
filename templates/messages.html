@@ -1,0 +1,42 @@
+cat > /home/claude/project/templates/messages.html << 'EOF'
+{% extends "base.html" %}
+
+{% block title %}Личные сообщения — EdTech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✉️ Личные сообщения</h1>
+    <p>Выбери пользователя для переписки</p>
+</div>
+
+<div class="card">
+    <div class="card-title">
+        Пользователи
+        {% if unread > 0 %}
+            <span class="badge badge-count">{{ unread }} новых</span>
+        {% endif %}
+    </div>
+
+    {% if users %}
+        <div class="rooms-list">
+            {% for user in users %}
+            <a href="{{ url_for('private_chat', user_id=user.id) }}" class="room-item">
+                <div class="avatar">{{ user.username[0].upper() }}</div>
+                <div class="room-info">
+                    <div class="room-name">{{ user.username }}</div>
+                    <div class="room-meta">{{ user.email }}</div>
+                </div>
+                <div class="room-arrow">→</div>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <p>Других пользователей пока нет.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+EOF
+echo "done"

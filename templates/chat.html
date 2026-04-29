@@ -1,0 +1,49 @@
+cat > /home/claude/project/templates/chat.html << 'EOF'
+{% extends "base.html" %}
+
+{% block title %}Чат-комнаты — EdTech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>💬 Чат-комнаты</h1>
+    <p>Выбери комнату или создай новую</p>
+</div>
+
+<!-- СОЗДАТЬ КОМНАТУ -->
+<div class="card">
+    <div class="card-title">Создать новую комнату</div>
+    <form method="POST" action="{{ url_for('create_room') }}" style="display:flex; gap:0.75rem;">
+        <div class="form-group" style="flex:1; margin-bottom:0;">
+            <input type="text" name="name" placeholder="Название комнаты..." required>
+        </div>
+        <button type="submit" class="btn btn-primary">Создать</button>
+    </form>
+</div>
+
+<!-- СПИСОК КОМНАТ -->
+<div class="card">
+    <div class="card-title">Все комнаты <span class="badge badge-count">{{ rooms|length }}</span></div>
+
+    {% if rooms %}
+        <div class="rooms-list">
+            {% for room in rooms %}
+            <a href="{{ url_for('chat_room', room_id=room.id) }}" class="room-item">
+                <div class="room-icon">#</div>
+                <div class="room-info">
+                    <div class="room-name">{{ room.name }}</div>
+                    <div class="room-meta">{{ room.messages|length }} сообщений</div>
+                </div>
+                <div class="room-arrow">→</div>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">💬</div>
+            <p>Комнат пока нет — создай первую!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+EOF
+echo "done"
